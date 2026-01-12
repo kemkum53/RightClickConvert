@@ -1,121 +1,68 @@
 # Right Click Convert
 
-This application created for simple convert proccesses. Currently, it only works with MP4 files.
+A simple, lightweight Windows application to convert video files directly from the right-click context menu. 
+Supports **MP4** and **AVI** source files, converting them to various formats including MP3, WAV, and different MP4 codecs.
+
+## Features
+- **Context Menu Integration:** Right-click on any `.mp4` or `.avi` file and select **Convert Video**.
+- **Progress Tracking:** Real-time progress bar showing conversion status.
+- **Safety:** Warning prompt if you try to close the app during an active conversion.
+- **Formats:** 
+    - MP4 (H.264, H.265, MPEG4)
+    - AVI
+    - MP3 (Audio Extraction)
+    - WAV
 
 ## Installation
-### Download
-- [Download files](https://drive.google.com/drive/u/0/folders/1NUUq85RSJqAFliY43V3Nc6-t3hDummSt) (If you want you can pull code, rebuild and run. Check Manuel Installation)
-- Start 'RightClickConvert.exe' and finish installation.
-- After installation right click .mp4 file and select convert. And you can convert any format what you want.
-- Enjoy ^^
-
-### Manual Installation
-- Pull code.
-- Rebuild solution. If you got error and can't fix you can create a new issue.
-- Publish both applications. With this settings 
-- ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_1.png?raw=false)
-- Go to 'RightClickConvertApp' published folder location. And copy 'RightClickConvertApp.exe'.
-- Now go to 'RightClickConvert' published folder location. Paste 'RightClickConvertApp.exe'
-- Start as adminastrator 'RightClickConvert' and complate installation.
+1. Download the latest `RightClickConvert_Setup.exe`.
+2. Run the installer.
+3. Finish the installation.
 
 ## Usage
-- Right click the .mp4 file(If you are using Windows 10 or above, 'Shift + Right Click') and select 'Convert'. 
-- ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_2.png?raw=false)
-- Select what format you want to convert and press 'Convert' button. 
-- ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_3.png?raw=false)
-- Wait until the message box appears. Click 'Ok' and its done. 
-- ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_4.png?raw=false)
-
-## Code Explanation
-### RightClickConvert
-This code add your regedit to right click event.
-```csharp
-//Get %appdata% folder
-string appDataFolderPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-//Create 'RightClickConvert' if folder dosen't exist
-string programFolder = Path.Combine(appDataFolderPath, "RightClickConvert");
-if (!Directory.Exists(programFolder))
-{
-	Directory.CreateDirectory(programFolder);
-}
-Progress(4);
-//Copy 'ffmpeg.exe' and 'RightClickConvertApp.exe' files to %appdata% folder
-File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg.exe"), programFolder + "\\ffmpeg.exe", true);
-File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "RightClickConvertApp.exe"), programFolder + "\\RightClickConvertApp.exe", true);
-
-
- /*
-  * This key registered for all files. Because when i tried to set only .mp4 files it didn't worked.
-  */
-string RightClickConvertAppPath = programFolder + @"\RightClickConvertApp.exe";
-RegistryKey OpenProgramKey = Registry.ClassesRoot.CreateSubKey(@"*\shell\Convert"); 
-OpenProgramKey.SetValue("", "Convert");
-OpenProgramKey.Close();
-RegistryKey OpenProgramSubKey = Registry.ClassesRoot.CreateSubKey(@"*\shell\Convert\command");
-OpenProgramSubKey.SetValue("", "\"" + RightClickConvertAppPath + "\" " + "-i \"%1\"");
-OpenProgramSubKey.Close();
-```
-
-### RightClickConvertApp
-This code convert file to what format you want with using ffmpeg. 
-```csharp
-void Convert(string outputFile, string type)
-{
-    try
-    {
-        string args = "";
-
-        if (type == "mp4")
-            args = "-i " + inputFile + " " + outputFile;
-        else if (type == "mp4(h264)")
-            args = "-i " + inputFile + " -c:v libx264 -c:a mp3 " + outputFile;
-        else if (type == "mp4(h265)")
-            args = "-i " + inputFile + " -c:v libx265 -c:a mp3 " + outputFile;
-        else if (type == "mp4(mpeg4)")
-            args = "-i " + inputFile + " -c:v mpeg4 -c:a mp3 " + outputFile;
-
-        else if (type == "avi")
-            args = "-i " + inputFile + " -c:v copy -c:a copy " + outputFile;
-        else if (type == "mp3")
-            args = "-i " + inputFile + " " + outputFile;
-        else if (type == "wav")
-            args = "-i " + inputFile + " -ac 2 -f wav " + outputFile;
-
-
-        ffmpegProc = new Process
-        {
-            StartInfo = new ProcessStartInfo
-            {
-                FileName = Program.ffmpegPath, //The ffmpegPath is set when the program is started.
-                UseShellExecute = false,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                CreateNoWindow = true,
-                Arguments = args
-            }
-        };
-        ffmpegProc.Start();
-        timer1.Start(); //Start timer and to wait process finish
-    }
-    catch (Exception ex)
-    {
-        MessageBox.Show("An error occurred during installation. \n" + ex);
-        Application.Exit();
-    }
-}
-```
+1. Right click any `.mp4` or `.avi` file.
+2. Select **Convert Video**.
+   ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_2.png?raw=false)
+3. Choose your target format and click **Convert**.
+   ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_3.png?raw=false)
+4. Wait for the process to complete.
+   ![image](https://github.com/kemkum53/RightClickConvert/blob/master/readme_files/ss_4.png?raw=false)
 
 ## Contributing
+Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
-Pull requests are welcome. For major changes, please open an issue first
-to discuss what you would like to change.
+### Build from Source & Create Installer
+If you want to modify the code and build the installer yourself:
 
-## TODO List
-- Add more convert types
-- Make the 'convert' option applicable only to video files, rather than all files.
+1. **Prerequisites:**
+   - [Inno Setup Compiler](https://jrsoftware.org/isdl.php) (v6.0 or later)
+   - .NET 8 SDK
 
+2. **Clone & Build:**
+   ```bash
+   git clone https://github.com/kemkum53/RightClickConvert.git
+   cd RightClickConvert
+   dotnet build -c Release
+   ```
+
+3. **Create Installer:**
+   - Open `setup.iss` with Inno Setup Compiler.
+   - Click **Build > Compile** (or press Ctrl+F9).
+   - The output file `RightClickConvert_Setup.exe` will be generated in the `Output` folder (or root, depending on config).
+
+
+## Roadmap / TODO
+- [x] Add more convert types (MP3, WAV, H.265 added)
+- [x] Make the 'convert' option applicable only to video files (Restricted to .mp4/.avi)
+- [x] Add Progress Bar
 
 ## Change Log
+### 2026-01-12 (v1.1)
+- **Refactor:** Complete code rewrite using modern C# practices.
+- **New Feature:** Added Progress Bar for conversions.
+- **New Feature:** "Warning on Close" to prevent accidental exits.
+- **Installer:** Switched to Inno Setup (replacing the old manual installer).
+- **Fix:** Resolved .mp4 file association issues.
+
 ###  2024-04-23
 - **Added** - .avi to .mp4 convert settings.
 
