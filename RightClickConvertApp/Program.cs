@@ -1,7 +1,5 @@
 using System.Diagnostics;
-using System.Drawing.Imaging;
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace RightClickConvertApp
 {
@@ -32,14 +30,27 @@ namespace RightClickConvertApp
             inputFile = arguments["-i"]; //Get input file full path
             string extension = Path.GetExtension(inputFile);
             fileType = extension.ToLower(new CultureInfo("en-gb"));
-            if (!(extension.ToLower() != ".mp4" || extension.ToLower() == ".avi")) return; //TODO: only mp4 and avi this could be change(update avi format convert settings)
             
-            //If file extension is .AVI replace with .avi
-            if (extension == ".AVI")
-                File.Move(inputFile, inputFile = inputFile.Replace(".AVI", ".avi"));
+            // Allow mp4 and avi. Logic cleaned: if NOT (mp4 OR avi), then return.
+            // The previous logic was: if (!(ext != .mp4 || ext == .avi)) which was very confusing and buggy.
+            var lowerExt = extension.ToLower();
+            if (lowerExt != ".mp4" && lowerExt != ".avi") return; 
+            
 
-            ffmpegPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"RightClickConvert\ffmpeg.exe"); //Get ffmpeg full path
-            Application.Run(new Form1(isDetach, inputFile));
+            // Flexible ffmpeg location strategy
+            string localFfmpeg = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg.exe");
+            string appDataFfmpeg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"RightClickConvert\ffmpeg.exe");
+            
+            if (File.Exists(localFfmpeg))
+            {
+                ffmpegPath = localFfmpeg;
+            }
+            else
+            {
+                ffmpegPath = appDataFfmpeg; 
+            }
+            
+            Application.Run(new Form1(isDetach, inputFile, ffmpegPath));
         }
 
         static Dictionary<string, string> ParseArguments(string[] args)

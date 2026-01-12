@@ -1,200 +1,115 @@
-using System;
-using System.Diagnostics;
+using RightClickConvertApp.Models;
+using RightClickConvertApp.Services;
 
-namespace RightClickConvertApp
+namespace RightClickConvertApp;
+
+public partial class Form1 : Form
 {
-    public partial class Form1 : Form
+    private readonly bool _isDetach; 
+    private readonly string _inputFile;
+    private readonly ConversionService _conversionService;
+    private readonly List<ConversionProfile> _profiles;
+
+    public Form1(bool isDetach, string inputFile, string ffmpegPath)
     {
-        string inputFile, outputFile;
-        private Process ffmpegProc;
+        InitializeComponent();
+        _isDetach = isDetach;
+        _inputFile = inputFile;
+        _conversionService = new ConversionService(ffmpegPath);
 
-        public Form1(bool isDetach, string inputFile)
+        // Define profiles
+        _profiles = new List<ConversionProfile>
         {
-            InitializeComponent();
-            this.inputFile = inputFile;
-            //For size_reduction (canceled)
-            //If file tpye is avi set combobox items
-            if (Program.fileType == ".avi")
+            new ConversionProfile("MP4 (Default)", ".mp4", "-c:v libx264 -c:a aac"), 
+            new ConversionProfile("MP4 (H.264)", ".mp4", "-c:v libx264 -c:a mp3"),
+            new ConversionProfile("MP4 (H.265)", ".mp4", "-c:v libx265 -c:a mp3"),
+            new ConversionProfile("MP4 (H.265 10bit)", ".mp4", "-c:v libx265 -pix_fmt yuv420p10le -c:a mp3"), // Extra
+            new ConversionProfile("MP4 (MPEG4)", ".mp4", "-c:v mpeg4 -c:a mp3"),
+            new ConversionProfile("AVI", ".avi", "-c:v copy -c:a copy"),
+            new ConversionProfile("MP3", ".mp3", "-vn -acodec libmp3lame"), 
+            new ConversionProfile("WAV", ".wav", "-vn -ac 2 -f wav")
+        };
+    }
+
+    private void Form1_Load(object sender, EventArgs e)
+    {
+        cmb_type.DataSource = _profiles;
+        cmb_type.DisplayMember = "Name";
+        if (cmb_type.Items.Count > 0) cmb_type.SelectedIndex = 0;
+
+        this.Text = "RightClickConvert";
+        if (!string.IsNullOrEmpty(_inputFile))
+            this.Text += " - " + Path.GetFileName(_inputFile);
+        
+        // Reset progress bar
+        prg_proccess.Value = 0; 
+    }
+
+    private bool _isConverting = false;
+
+    private async void btn_convert_Click(object sender, EventArgs e)
+    {
+        var profile = cmb_type.SelectedItem as ConversionProfile;
+        if (profile == null) return;
+
+        _isConverting = true; // Flag on
+        
+        btn_convert.Enabled = false;
+        cmb_type.Enabled = false;
+        prg_proccess.Value = 0;
+
+        string directory = Path.GetDirectoryName(_inputFile);
+        string filenameWithoutExt = Path.GetFileNameWithoutExtension(_inputFile);
+        string outputFile = Path.Combine(directory, $"{filenameWithoutExt}_converted{profile.Extension}");
+
+        // Create Progress<double> handler
+        var progressHandler = new Progress<double>(percent =>
+        {
+             // Update UI code
+             int val = (int)percent;
+             if (val < 0) val = 0;
+             if (val > 100) val = 100;
+             prg_proccess.Value = val;
+             
+             // Optional: Show percentage in text override if needed, or in title
+             this.Text = $"Converting... {val}%";
+        });
+
+        try
+        {
+            await _conversionService.ConvertAsync(_inputFile, outputFile, profile, progressHandler);
+            
+            prg_proccess.Value = 100;
+            this.Text = "RightClickConvert - Done";
+            MessageBox.Show("Conversion successful!\nFile saved to: " + outputFile, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Application.Exit();
+        }
+        catch (Exception ex)
+        {
+            this.Text = "RightClickConvert - Error";
+            MessageBox.Show($"Conversion failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            
+            btn_convert.Enabled = true;
+            cmb_type.Enabled = true;
+            prg_proccess.Value = 0;
+        }
+        finally
+        {
+            _isConverting = false; // Flag off
+        }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (e.CloseReason == CloseReason.UserClosing && _isConverting)
+        {
+            var result = MessageBox.Show("Conversion is in progress. Are you sure you want to exit?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (result == DialogResult.No)
             {
-                cmb_type.Items.Clear();
-                cmb_type.Items.Add("mp4");
-            }
-            if (isDetach)
-            {
-                Opacity = 0;
-                ShowInTaskbar = false;
-                outputFile = ChangeFileType(inputFile, ".mp4");
-                Convert(outputFile, "mp4");
+                e.Cancel = true;
+                return;
             }
         }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            cmb_type.SelectedIndex = 0;
-        }
-
-        private void btn_convert_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                btn_convert.Enabled = false;
-                cmb_type.Enabled = false;
-                switch (cmb_type.Text)
-                {
-                    case "mp4":
-                        outputFile = ChangeFileType(inputFile, ".mp4");
-                        Convert(outputFile, "mp4");
-                        break;
-                    case "mp4(h264)":
-                        outputFile = ChangeFileType(inputFile, ".mp4");
-                        Convert(outputFile, "mp4(h264)");
-                        break;
-                    case "mp4(h265)":
-                        outputFile = ChangeFileType(inputFile, ".mp4");
-                        Convert(outputFile, "mp4(h265)");
-                        break;
-                    case "mp4(mpeg4)":
-                        outputFile = ChangeFileType(inputFile, ".mp4");
-                        Convert(outputFile, "mp4(mpeg4)");
-                        break;
-                    case "avi":
-                        outputFile = ChangeFileType(inputFile, ".avi");
-                        Convert(outputFile, "avi");
-                        break;
-                    case "mp3":
-                        outputFile = ChangeFileType(inputFile, ".mp3");
-                        Convert(outputFile, "mp3");
-                        break;
-                    case "wav":
-                        outputFile = ChangeFileType(inputFile, ".wav");
-                        Convert(outputFile, "wav");
-                        break;
-                    default:
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("An error occurred during installation. \n" + ex);
-                Application.Exit();
-            }
-        }
-
-        string ChangeFileType(string path, string type)
-        {
-            int lastIndex = path.LastIndexOf('.');
-            return path.Substring(0, lastIndex) + "_converted" + type;
-        }
-
-        void Convert(string outputFile, string type)
-        {
-            try
-            {
-                //Add " to output and input files
-                outputFile = "\"" + outputFile + "\"";
-                inputFile = "\"" + inputFile + "\"";
-
-                string args = "";
-                //If file type is avi convert just mp4(for now)
-                if (Program.fileType == ".avi")
-                {
-                    if (type != "mp4")
-                    {
-                        MessageBox.Show("'.avi' formatý sadece '.mp4' formatýna çevirilebilir.");
-                        return;
-                    }
-                    else
-                        args = "-i " + inputFile + " " + outputFile;
-                    
-                }
-                else if(Program.fileType == ".mp4")
-                {
-                    if (type == "mp4")
-                        args = "-i " + inputFile + " " + outputFile;
-                    else if (type == "mp4(h264)")
-                        args = "-i " + inputFile + " -c:v libx264 -c:a mp3 " + outputFile;
-                    else if (type == "mp4(h265)")
-                        args = "-i " + inputFile + " -c:v libx265 -c:a mp3 " + outputFile;
-                    else if (type == "mp4(mpeg4)")
-                        args = "-i " + inputFile + " -c:v mpeg4 -c:a mp3 " + outputFile;
-
-                    else if (type == "avi")
-                        args = "-i " + inputFile + " -c:v copy -c:a copy " + outputFile;
-                    else if (type == "mp3")
-                        args = "-i " + inputFile + " " + outputFile;
-                    else if (type == "wav")
-                        args = "-i " + inputFile + " -ac 2 -f wav " + outputFile;
-                }
-
-                ffmpegProc = new Process
-                {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = Program.ffmpegPath,
-                        UseShellExecute = false,
-                        RedirectStandardInput = true,
-                        RedirectStandardOutput = true,
-                        CreateNoWindow = true,
-                        Arguments = args
-                    }
-                };
-                ffmpegProc.Start(); 
-                timer1.Start(); //Start timer and to wait process finish
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("An error occurred during installation. \n" + ex);
-                Application.Exit();
-            }
-        }
-
-        int i = 0;
-        string proccessMessage = "Converting";
-        private void timer1_Tick(object sender, EventArgs e)
-        {
-            try
-            {
-                proccessMessage += ".";
-                SetText(proccessMessage);
-                if (i >= 4) { i = 0; proccessMessage = "Converting"; }
-                i++;
-
-                Process p = Process.GetProcessById(ffmpegProc.Id);
-            }
-            catch (Exception)
-            {
-                timer1.Stop();
-                MessageBox.Show(outputFile + "\nCompleted");
-                Application.Exit();
-            }
-        }
-
-        public void SetText(string text)
-        {
-            try
-            {
-                if (InvokeRequired)
-                {
-                    this.Invoke(new Action<string>(SetText), new object[] { text });
-                    return;
-                }
-                lbl_converting.Text = text;
-            }
-            catch (Exception) { }
-        }
-
-        protected override void OnFormClosed(FormClosedEventArgs e)
-        {
-            try
-            {
-                Process p = Process.GetProcessById(ffmpegProc.Id);
-                if (p != null && !p.HasExited) p.Kill();
-            }
-            catch (Exception) { }
-            finally
-            {
-                base.OnFormClosed(e);
-            }
-        }
+        base.OnFormClosing(e);
     }
 }
