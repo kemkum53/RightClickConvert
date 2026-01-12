@@ -14,9 +14,9 @@ Supports **MP4** and **AVI** source files, converting them to various formats in
     - WAV
 
 ## Installation
-1. Download the latest `RightClickConvert_Setup.exe`.
-2. Run the installer.
-3. Finish the installation.
+1. Download the latest installer from [GitHub Releases](https://github.com/kemkum53/RightClickConvert/releases/tag/v1.1).
+2. Run `RightClickConvert_Setup.exe`.
+3. Follow the on-screen instructions.
 
 ## Usage
 1. Right click any `.mp4` or `.avi` file.
