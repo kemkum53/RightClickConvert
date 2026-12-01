@@ -28,13 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             label1 = new Label();
             cmb_type = new ComboBox();
             btn_convert = new Button();
-            timer1 = new System.Windows.Forms.Timer(components);
-            lbl_converting = new Label();
+            prg_proccess = new ProgressBar();
             SuspendLayout();
             // 
             // label1
@@ -42,7 +40,7 @@
             label1.AutoSize = true;
             label1.Location = new Point(12, 14);
             label1.Name = "label1";
-            label1.Size = new Size(65, 15);
+            label1.Size = new Size(66, 15);
             label1.TabIndex = 0;
             label1.Text = "Select Type";
             // 
@@ -66,33 +64,27 @@
             btn_convert.UseVisualStyleBackColor = true;
             btn_convert.Click += btn_convert_Click;
             // 
-            // timer1
+            // prg_proccess
             // 
-            timer1.Interval = 500;
-            timer1.Tick += timer1_Tick;
-            // 
-            // lbl_converting
-            // 
-            lbl_converting.AutoSize = true;
-            lbl_converting.Enabled = false;
-            lbl_converting.Location = new Point(12, 37);
-            lbl_converting.Name = "lbl_converting";
-            lbl_converting.Size = new Size(57, 15);
-            lbl_converting.TabIndex = 3;
-            lbl_converting.Text = "Waiting...";
+            prg_proccess.Location = new Point(12, 39);
+            prg_proccess.Name = "prg_proccess";
+            prg_proccess.Size = new Size(288, 22);
+            prg_proccess.TabIndex = 3;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(312, 60);
-            Controls.Add(lbl_converting);
+            ClientSize = new Size(312, 70);
+            Controls.Add(prg_proccess);
             Controls.Add(btn_convert);
             Controls.Add(cmb_type);
             Controls.Add(label1);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             Name = "Form1";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Convert Video";
             Load += Form1_Load;
             ResumeLayout(false);
@@ -103,8 +95,7 @@
 
         private Label label1;
         private Button btn_convert;
-        private System.Windows.Forms.Timer timer1;
-        private Label lbl_converting;
         public ComboBox cmb_type;
+        private ProgressBar prg_proccess;
     }
 }

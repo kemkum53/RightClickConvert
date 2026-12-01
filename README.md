@@ -117,7 +117,30 @@ eksik çeviriyi söyler.
 | `ui/` | PySide6 arayüzü |
 | `installer/` | Inno Setup kurulum betiği |
 
-Eski C# (WinForms) sürümü `legacy/` klasöründedir.
+Eski C# (WinForms) sürümü ve v1.1 kurulum betiği `legacy/` klasöründedir.
+
+## Sürüm geçmişi / Changelog
+
+### v2.0.0 (2026-12-01)
+- Python + PySide6 ile baştan yazıldı / complete rewrite in Python + PySide6.
+- Kullanıcı bazlı sağ tık alt menüsü ve hazır ayarlar; çoklu seçim tek pencerede /
+  per-user right-click submenu with presets; multi-select in one window.
+- Video/ses dönüştürme, hedef boyuta sıkıştırma, kırpma, çözünürlük/FPS, ses dengeleme /
+  video/audio conversion, target-size compression, trim, resolution/FPS, loudness.
+- Dosya başına “şu an → yeni” seçenekleri, uyarılar ve boyut tahmini /
+  per-file “current → new” options, warnings and size estimates.
+- Donanım hızlandırma, ffmpeg otomatik indirme, Türkçe/English arayüz, yeni kurulum programı /
+  hardware encoding, ffmpeg auto-download, Turkish/English UI, new installer.
+
+### v1.1 (2026-01-12)
+- C# kodu yenilendi, ilerleme çubuğu, kapatırken uyarı, Inno Setup kurulumu, .mp4 ilişkilendirme
+  düzeltmesi / C# refactor, progress bar, close warning, Inno Setup installer, .mp4 association fix.
+
+### 2024-04-23
+- .avi → .mp4 dönüştürme ayarları / .avi to .mp4 convert settings.
+
+## Bağlantılar / Links
+[![linkedin](https://img.shields.io/badge/linkedin-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/kemal-kondak%C3%A7%C4%B1-b62173157/)
 
 ---
 
