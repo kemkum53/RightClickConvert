@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rightclickconvert"
+version = "2.0.0"
+description = "Windows sağ tık menüsünden video/ses dönüştürme, sıkıştırma ve düzenleme (ffmpeg)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6"]
+
+[project.gui-scripts]
+rightclickconvert = "rightclickconvert.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rightclickconvert = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

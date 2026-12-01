@@ -20,7 +20,7 @@ namespace RightClickConvertApp
             if ((args == null || args.Length == 0) && !Debugger.IsAttached) return;
             //For test
             if (Debugger.IsAttached)
-                args = new string[] { "-i", "asd.mp4" };
+                args = new string[] { "-i", "D:\\python\\calisan_analizi\\analiz_ciktisi.mp4" };
 
             ApplicationConfiguration.Initialize();
             Dictionary<string, string> arguments = ParseArguments(args); //Get arguments and convert to dict
