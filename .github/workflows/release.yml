@@ -149,7 +149,8 @@ jobs:
 
           - **Windows:** \`RightClickConvert-Setup-$VERSION.exe\` or the portable \`.exe\`
           - **macOS:** \`…-macos-arm64.zip\` (Apple Silicon) or \`…-macos-x86_64.zip\` (Intel).
-            Not notarized: right-click the app → Open, or run \`xattr -dr com.apple.quarantine RightClickConvert.app\`.
+            Not notarized: after the first blocked start use System Settings → Privacy & Security → Open Anyway,
+            or run \`xattr -dr com.apple.quarantine /Applications/RightClickConvert.app\`.
           - **Linux:** \`…-linux-x86_64\`, then \`chmod +x\`.
           EOF
             gh release create dev out/* --prerelease --target "$GITHUB_SHA" \
