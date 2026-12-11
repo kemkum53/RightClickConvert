@@ -5,7 +5,7 @@ Windows:
     python scripts/build.py --onedir     # dist/RightClickConvert/ (folder, starts faster)
     python scripts/build.py --installer  # folder build + dist/RightClickConvert-Setup-<ver>.exe
 macOS:
-    python scripts/build.py              # dist/RightClickConvert.app (+ .zip)
+    python scripts/build.py              # dist/RightClickConvert.app + RightClickConvert-<ver>-macos-<arch>.dmg
 Linux:
     python scripts/build.py              # dist/RightClickConvert (single file)
     python scripts/build.py --onedir     # dist/RightClickConvert/
@@ -53,12 +53,12 @@ def pyinstaller(onefile: bool) -> None:
         args += ["--icon", str(PKG / "resources" / "icon.ico")]
     elif IS_MACOS:
         # PyInstaller turns the PNG into .icns when Pillow is installed.
-        args += ["--icon", str(PKG / "resources" / "icon.png"), "--osx-bundle-identifier", BUNDLE_ID]
+        args += ["--icon", str(PKG / "resources" / "icon-1024.png"), "--osx-bundle-identifier", BUNDLE_ID]
     subprocess.check_call(args, cwd=ROOT)
 
 
 def finish_macos_app() -> None:
-    """Let Finder offer the app under "Open With" for media files, then re-sign and zip."""
+    """Let Finder offer the app under "Open With" for media files, then re-sign and pack a .dmg."""
     app = ROOT / "dist" / "RightClickConvert.app"
     info_file = app / "Contents" / "Info.plist"
     with open(info_file, "rb") as f:
@@ -75,9 +75,16 @@ def finish_macos_app() -> None:
     # Editing Info.plist breaks PyInstaller's ad-hoc signature.
     subprocess.check_call(["codesign", "--force", "--deep", "--sign", "-", str(app)])
     arch = "arm64" if platform.machine() == "arm64" else "x86_64"
-    archive = ROOT / "dist" / f"RightClickConvert-{version()}-macos-{arch}.zip"
-    archive.unlink(missing_ok=True)
-    subprocess.check_call(["ditto", "-c", "-k", "--keepParent", str(app), str(archive)])
+    image = ROOT / "dist" / f"RightClickConvert-{version()}-macos-{arch}.dmg"
+    image.unlink(missing_ok=True)
+    # Classic drag-to-install window: the app next to a link to /Applications.
+    staging = ROOT / "build" / "dmg"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    subprocess.check_call(["ditto", str(app), str(staging / app.name)])
+    (staging / "Applications").symlink_to("/Applications")
+    subprocess.check_call(["hdiutil", "create", "-volname", "RightClickConvert", "-srcfolder",
+                           str(staging), "-ov", "-format", "UDZO", str(image)])
 
 
 def find_iscc() -> str:
