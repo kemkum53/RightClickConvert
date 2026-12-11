@@ -180,6 +180,15 @@ jobs:
             gh release create dev out/* --prerelease --target "$GITHUB_SHA" \
               --title "Development build ($SHORT)" --notes-file notes.md
           else
+            notes="docs/releases/v$VERSION.md"
+            if [ -f "$notes" ]; then
+              { cat "$notes"; printf '\nSHA-256:\n```\n'; (cd out && sha256sum *); printf '```\n'; } > release-notes.md
+              set -- --notes-file release-notes.md
+            else
+              set -- --generate-notes
+            fi
             gh release create "v$VERSION" out/* --target "$GITHUB_SHA" \
-              --title "RightClickConvert $VERSION" --generate-notes --latest
+              --title "RightClickConvert $VERSION" --latest "$@"
+            # The dev build is older than this release now.
+            gh release delete dev --yes --cleanup-tag 2>/dev/null || true
           fi
