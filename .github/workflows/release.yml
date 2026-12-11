@@ -74,7 +74,7 @@ jobs:
               ;;
             macOS)
               python scripts/build.py
-              cp dist/RightClickConvert-*-macos-*.zip out/
+              cp dist/RightClickConvert-*-macos-*.dmg out/
               ;;
             Linux)
               python scripts/build.py
@@ -98,6 +98,11 @@ jobs:
             for wf in ~/Library/Services/*.workflow; do
               plutil -lint "$wf/Contents/Info.plist" "$wf/Contents/document.wflow"
             done
+            # Diagnostics: does the services registry pick the Quick Actions up?
+            /System/Library/CoreServices/pbs -flush || true
+            /System/Library/CoreServices/pbs -update || true
+            /System/Library/CoreServices/pbs -dump_pboard 2>&1 | grep -i -B2 -A12 "Convert:" | head -80 || true
+            /System/Library/CoreServices/pbs -debug 2>&1 | grep -i "convert\|workflow" | head -40 || true
             "$exe" --uninstall-shell
             test "$(ls ~/Library/Services)" = "$before"
           elif [ "${{ runner.os }}" = "Linux" ]; then
@@ -148,7 +153,7 @@ jobs:
           use the latest regular release for everyday use.
 
           - **Windows:** \`RightClickConvert-Setup-$VERSION.exe\` or the portable \`.exe\`
-          - **macOS:** \`…-macos-arm64.zip\` (Apple Silicon) or \`…-macos-x86_64.zip\` (Intel).
+          - **macOS:** \`…-macos-arm64.dmg\` (Apple Silicon) or \`…-macos-x86_64.dmg\` (Intel); drag the app to Applications.
             Not notarized: after the first blocked start use System Settings → Privacy & Security → Open Anyway,
             or run \`xattr -dr com.apple.quarantine /Applications/RightClickConvert.app\`.
           - **Linux:** \`…-linux-x86_64\`, then \`chmod +x\`.

@@ -51,6 +51,10 @@ def desktop_file() -> Path:
 
 
 def icon_file() -> Path:
+    return _data() / "icons" / "hicolor" / "256x256" / "apps" / f"{APP_ID}.png"
+
+
+def _old_icon_file() -> Path:  # used by the first macOS/Linux build
     return _data() / "icons" / "hicolor" / "32x32" / "apps" / f"{APP_ID}.png"
 
 
@@ -164,7 +168,7 @@ def install() -> None:
 
 
 def uninstall(refresh: bool = True) -> None:
-    for path in (desktop_file(), icon_file(), *dolphin_files()):
+    for path in (desktop_file(), icon_file(), _old_icon_file(), *dolphin_files()):
         path.unlink(missing_ok=True)
     for folder in script_dirs(only_present=False):
         if folder.is_dir():

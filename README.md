@@ -27,8 +27,8 @@ are removed too.
 
 ### macOS
 
-1. Download `RightClickConvert-<version>-macos-arm64.zip` (Apple Silicon) or `…-macos-x86_64.zip`
-   (Intel), unzip it and move `RightClickConvert.app` to *Applications*. The app is not notarized,
+1. Download `RightClickConvert-<version>-macos-arm64.dmg` (Apple Silicon) or `…-macos-x86_64.dmg`
+   (Intel), open it and drag `RightClickConvert` onto *Applications*. The app is not notarized,
    so macOS blocks the first start (“Apple could not verify…”). Click **Done**, then
    *System Settings → Privacy & Security* → **Open Anyway**, or run
    `xattr -dr com.apple.quarantine /Applications/RightClickConvert.app` once.
@@ -143,7 +143,7 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m rightclickconvert          # run from source
 .venv/bin/python -m pytest
-.venv/bin/python scripts/build.py              # macOS: dist/RightClickConvert.app + .zip
+.venv/bin/python scripts/build.py              # macOS: dist/RightClickConvert.app + .dmg
                                                # Linux: dist/RightClickConvert (single file)
 ```
 
@@ -159,6 +159,10 @@ Windows).
 - otherwise the rolling **dev** pre-release is replaced with the new builds.
 
 To publish a release, bump `__version__` (and add a changelog entry) and push.
+
+### Icons
+`scripts/make_icons.py` draws the icon and writes `icon.ico`, `icon.png` and `icon-1024.png` into
+`src/rightclickconvert/resources`. Edit the script and re-run it to change the icon.
 
 ### Translations
 Source strings are Turkish and are marked with `_("…")`; the English texts live in
