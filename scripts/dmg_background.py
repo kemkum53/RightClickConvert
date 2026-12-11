@@ -19,6 +19,7 @@ WIDTH, HEIGHT = 660, 420
 APP_POS = (180, 205)
 APPS_POS = (480, 205)
 ICON_SIZE = 128
+LABEL_OFFSET = 83   # icon centre -> centre of Finder's name label (13 pt text)
 
 TITLE = "Drag RightClickConvert to Applications"
 FOOTER = "To update, drag the new version over the old one and choose Replace."
@@ -72,6 +73,14 @@ def render(scale: int) -> QImage:
                   Qt.PenJoinStyle.RoundJoin))
     p.setBrush(QColor("#33B1FF"))
     p.drawPath(head)
+
+    # Finder draws the icon names itself: black in light mode, white in dark mode. A mid-tone
+    # plate under each name keeps both readable on this dark background.
+    for (x, y), width in ((APP_POS, 148), (APPS_POS, 112)):
+        plate = QRectF(x - width / 2, y + LABEL_OFFSET - 11, width, 22)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#8A96AA"))
+        p.drawRoundedRect(plate, 11, 11)
 
     # Footer hint.
     font.setPixelSize(12)
