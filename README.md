@@ -158,7 +158,9 @@ Windows).
 (Apple Silicon and Intel) and Linux. On a push to `master`:
 
 - if `__version__` in `src/rightclickconvert/__init__.py` has no `v<version>` tag yet, the
-  release `v<version>` is published with all installers;
+  release `v<version>` is published with all installers. Its notes come from
+  `docs/releases/v<version>.md` when that file exists (SHA-256 sums are appended), otherwise
+  they are generated from the merged pull requests;
 - otherwise the rolling **dev** pre-release is replaced with the new builds.
 
 To publish a release, bump `__version__` (and add a changelog entry) and push.
@@ -195,9 +197,13 @@ The old C# (WinForms) version and its v1.1 setup script are kept in `legacy/`.
 
 ## Changelog
 
-### Unreleased
+### v2.1.0 (2026-12-11)
 - macOS and Linux support: Finder Quick Actions, Dolphin service menu, Nautilus/Nemo/Caja
   scripts and *Open With*, per-platform ffmpeg download, VideoToolbox hardware encoding.
+- macOS `.dmg` with a drag-to-install window; Homebrew/MacPorts ffmpeg is found when the app is
+  started from Finder.
+- New high-resolution icon.
+- Releases are built and published automatically by GitHub Actions.
 
 ### v2.0.0 (2026-12-01)
 - Complete rewrite in Python + PySide6.
