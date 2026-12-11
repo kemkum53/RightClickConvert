@@ -28,13 +28,14 @@ are removed too.
 ### macOS
 
 1. Download `RightClickConvert-<version>-macos-arm64.zip` (Apple Silicon) or `…-macos-x86_64.zip`
-   (Intel), unzip it and move `RightClickConvert.app` to *Applications*. The app is not notarized:
-   the first time, right-click it → **Open** (or run
-   `xattr -dr com.apple.quarantine /Applications/RightClickConvert.app`).
+   (Intel), unzip it and move `RightClickConvert.app` to *Applications*. The app is not notarized,
+   so macOS blocks the first start (“Apple could not verify…”). Click **Done**, then
+   *System Settings → Privacy & Security* → **Open Anyway**, or run
+   `xattr -dr com.apple.quarantine /Applications/RightClickConvert.app` once.
 2. On first start, accept the offer to add the right-click menu. It installs **Quick Actions**
    (`~/Library/Services`), shown in Finder under right-click → *Quick Actions*. If they don't
    appear, enable them in *System Settings → Keyboard → Keyboard Shortcuts → Services*.
-3. If ffmpeg is not found (e.g. from Homebrew), the app offers to download a signed static build
+3. ffmpeg from Homebrew or MacPorts is used if installed. Otherwise the app offers to download a signed static build
    from [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) and verifies it with SHA-256.
 
 The app is also offered under *Open With* for video and audio files. Hardware encoding uses

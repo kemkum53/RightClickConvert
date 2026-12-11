@@ -139,3 +139,17 @@ def test_extract_tools_from_tar(tmp_path, monkeypatch):
     download.extract_tools(archive, staging)
     assert (staging / "ffmpeg").read_text() == "x/bin/ffmpeg"
     assert (staging / "ffprobe").exists()
+
+
+def test_locate_finds_ffmpeg_outside_path(tmp_path, monkeypatch):
+    """Finder-launched apps don't see Homebrew's folder in PATH."""
+    from rightclickconvert import ffmpeg
+    brew = tmp_path / "brew"
+    brew.mkdir()
+    for name in ("ffmpeg", "ffprobe"):
+        (brew / (name + paths.EXE_SUFFIX)).write_text("")
+    monkeypatch.setattr(ffmpeg, "managed_dir", lambda: tmp_path / "none")
+    monkeypatch.setattr(ffmpeg.shutil, "which", lambda name: None)
+    monkeypatch.setattr(ffmpeg, "common_dirs", lambda: [tmp_path / "missing", brew])
+    tools = ffmpeg.locate()
+    assert tools and tools.ffmpeg.parent == brew

@@ -39,8 +39,22 @@ def _pair_in(folder: Path) -> Tools | None:
     return None
 
 
+def common_dirs() -> list[Path]:
+    """Usual install folders that may be missing from PATH.
+
+    Apps started from Finder (or a desktop launcher) get a minimal PATH such as
+    /usr/bin:/bin, so e.g. Homebrew's /opt/homebrew/bin is not searched.
+    """
+    if paths.IS_WINDOWS:
+        return []
+    if paths.IS_MACOS:
+        return [Path("/opt/homebrew/bin"), Path("/usr/local/bin"), Path("/opt/local/bin")]
+    return [Path.home() / ".local" / "bin", Path("/usr/local/bin"), Path("/usr/bin"),
+            Path("/snap/bin"), Path("/var/lib/flatpak/exports/bin")]
+
+
 def locate(custom_dir: str | None = None) -> Tools | None:
-    """Find ffmpeg: user-chosen folder, then the managed copy, then PATH."""
+    """Find ffmpeg: user-chosen folder, the managed copy, PATH, then usual install folders."""
     candidates = []
     if custom_dir:
         candidates.append(Path(custom_dir))
@@ -52,6 +66,10 @@ def locate(custom_dir: str | None = None) -> Tools | None:
     ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
     if ffmpeg and ffprobe:
         return Tools(Path(ffmpeg), Path(ffprobe))
+    for folder in common_dirs():
+        tools = _pair_in(folder)
+        if tools:
+            return tools
     return None
 
 
