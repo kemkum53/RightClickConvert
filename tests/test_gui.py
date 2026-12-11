@@ -22,6 +22,8 @@ pytestmark = pytest.mark.skipif(TOOLS is None, reason="ffmpeg not installed")
 def window(tmp_path, monkeypatch):
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
     QApplication.instance() or QApplication([])
     from rightclickconvert.ui.main_window import MainWindow
     win = MainWindow(Settings())

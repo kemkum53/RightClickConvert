@@ -1,7 +1,8 @@
-"""Make every Explorer launch feed files into one running window.
+"""Make every file-manager launch feed files into one running window.
 
-Explorer starts a separate process per selected file. The first process owns a
-named mutex and a QLocalServer; later ones forward their request and exit.
+Explorer starts a separate process per selected file (other file managers may
+too). The first process owns a named mutex (a lock file outside Windows) and a
+QLocalServer; later ones forward their request and exit.
 """
 
 from __future__ import annotations
@@ -9,9 +10,11 @@ from __future__ import annotations
 import ctypes
 import getpass
 import json
+import tempfile
 import time
+from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QLockFile, QObject, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 ERROR_ALREADY_EXISTS = 183
@@ -25,18 +28,26 @@ def _name() -> str:
 class InstanceGuard:
     def __init__(self) -> None:
         self._mutex = None
+        self._lock: QLockFile | None = None
         self.is_primary = True
-        try:
+        if hasattr(ctypes, "windll"):
             kernel32 = ctypes.windll.kernel32
             self._mutex = kernel32.CreateMutexW(None, False, "Local\\" + _name())
             self.is_primary = kernel32.GetLastError() != ERROR_ALREADY_EXISTS
-        except AttributeError:  # non-Windows; good enough for development
-            pass
+        else:
+            # QLockFile notices locks left behind by a crashed process.
+            self._lock = QLockFile(str(Path(tempfile.gettempdir()) / (_name() + ".lock")))
+            self.is_primary = self._lock.tryLock(0)
+            if not self.is_primary:
+                self._lock = None
 
     def close(self) -> None:
         if self._mutex:
             ctypes.windll.kernel32.CloseHandle(self._mutex)
             self._mutex = None
+        if self._lock:
+            self._lock.unlock()
+            self._lock = None
 
 
 def send_to_primary(message: dict, timeout: float = 10.0) -> bool:

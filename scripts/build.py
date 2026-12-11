@@ -1,11 +1,19 @@
-"""Build RightClickConvert for Windows.
+"""Build RightClickConvert with PyInstaller (run it on the target OS).
 
+Windows:
     python scripts/build.py              # dist/RightClickConvert.exe (single portable file)
     python scripts/build.py --onedir     # dist/RightClickConvert/ (folder, starts faster)
     python scripts/build.py --installer  # folder build + dist/RightClickConvert-Setup-<ver>.exe
+macOS:
+    python scripts/build.py              # dist/RightClickConvert.app (+ .zip)
+Linux:
+    python scripts/build.py              # dist/RightClickConvert (single file)
+    python scripts/build.py --onedir     # dist/RightClickConvert/
 """
 
 import os
+import platform
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -26,18 +34,50 @@ def version() -> str:
     return __version__
 
 
+IS_WINDOWS = sys.platform == "win32"
+IS_MACOS = sys.platform == "darwin"
+BUNDLE_ID = "io.github.kemkum53.rightclickconvert"
+
+
 def pyinstaller(onefile: bool) -> None:
     args = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
         "--onefile" if onefile else "--onedir",
         "--name", "RightClickConvert",
-        "--icon", str(PKG / "resources" / "icon.ico"),
-        "--add-data", f"{PKG / 'resources'};rightclickconvert/resources",
+        "--add-data", f"{PKG / 'resources'}{os.pathsep}rightclickconvert/resources",
         "--paths", str(ROOT / "src"),
         *[f"--exclude-module={m}" for m in EXCLUDED],
         str(ROOT / "scripts" / "entry.py"),
     ]
+    if IS_WINDOWS:
+        args += ["--icon", str(PKG / "resources" / "icon.ico")]
+    elif IS_MACOS:
+        # PyInstaller turns the PNG into .icns when Pillow is installed.
+        args += ["--icon", str(PKG / "resources" / "icon.png"), "--osx-bundle-identifier", BUNDLE_ID]
     subprocess.check_call(args, cwd=ROOT)
+
+
+def finish_macos_app() -> None:
+    """Let Finder offer the app under "Open With" for media files, then re-sign and zip."""
+    app = ROOT / "dist" / "RightClickConvert.app"
+    info_file = app / "Contents" / "Info.plist"
+    with open(info_file, "rb") as f:
+        info = plistlib.load(f)
+    info["CFBundleShortVersionString"] = info["CFBundleVersion"] = version()
+    info["CFBundleDocumentTypes"] = [{
+        "CFBundleTypeName": "Media",
+        "CFBundleTypeRole": "Viewer",
+        "LSHandlerRank": "Alternate",
+        "LSItemContentTypes": ["public.movie", "public.audio"],
+    }]
+    with open(info_file, "wb") as f:
+        plistlib.dump(info, f)
+    # Editing Info.plist breaks PyInstaller's ad-hoc signature.
+    subprocess.check_call(["codesign", "--force", "--deep", "--sign", "-", str(app)])
+    arch = "arm64" if platform.machine() == "arm64" else "x86_64"
+    archive = ROOT / "dist" / f"RightClickConvert-{version()}-macos-{arch}.zip"
+    archive.unlink(missing_ok=True)
+    subprocess.check_call(["ditto", "-c", "-k", "--keepParent", str(app), str(archive)])
 
 
 def find_iscc() -> str:
@@ -55,7 +95,12 @@ def find_iscc() -> str:
 
 
 def main() -> int:
-    if "--installer" in sys.argv:
+    if IS_MACOS:  # a windowed one-file build is not supported on macOS; the .app is the unit
+        pyinstaller(onefile=False)
+        finish_macos_app()
+    elif "--installer" in sys.argv:
+        if not IS_WINDOWS:
+            raise SystemExit("--installer is only available on Windows.")
         pyinstaller(onefile=False)
         subprocess.check_call([find_iscc(), f"/DAppVersion={version()}",
                                str(ROOT / "installer" / "RightClickConvert.iss")])

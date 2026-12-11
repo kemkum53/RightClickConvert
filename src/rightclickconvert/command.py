@@ -92,6 +92,7 @@ _HW_QUALITY = {
     "nvenc": lambda q: ["-preset", "p5", "-rc", "vbr", "-cq", ("19", "25", "31")[q], "-b:v", "0"],
     "qsv": lambda q: ["-global_quality", ("20", "25", "31")[q]],
     "amf": lambda q: ["-rc", "cqp", "-qp_i", ("20", "25", "31")[q], "-qp_p", ("20", "25", "31")[q]],
+    "videotoolbox": lambda q: ["-q:v", ("70", "55", "40")[q]],
 }
 _TWO_PASS = {"libx264", "libx265", "libvpx-vp9"}
 

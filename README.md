@@ -1,11 +1,13 @@
 # RightClickConvert
 
-Right-click a video or audio file in File Explorer to convert, compress, extract the audio
-or trim it in one click. Powered by [ffmpeg](https://ffmpeg.org).
+Right-click a video or audio file to convert, compress, extract the audio or trim it in one
+click. Works on **Windows, macOS and Linux**. Powered by [ffmpeg](https://ffmpeg.org).
 
 ![RightClickConvert](docs/screenshot-en.png)
 
 ## Installation
+
+### Windows
 
 1. Download `RightClickConvert-Setup-<version>.exe` from the
    [Releases](https://github.com/kemkum53/RightClickConvert/releases/latest) page and run it.
@@ -23,13 +25,44 @@ are removed too.
 > If the old 1.x version is installed (the “Convert with RightClickConvert” menu entry),
 > the app detects it and offers to remove it.
 
+### macOS
+
+1. Download `RightClickConvert-<version>-macos-arm64.zip` (Apple Silicon) or `…-macos-x86_64.zip`
+   (Intel), unzip it and move `RightClickConvert.app` to *Applications*. The app is not notarized:
+   the first time, right-click it → **Open** (or run
+   `xattr -dr com.apple.quarantine /Applications/RightClickConvert.app`).
+2. On first start, accept the offer to add the right-click menu. It installs **Quick Actions**
+   (`~/Library/Services`), shown in Finder under right-click → *Quick Actions*. If they don't
+   appear, enable them in *System Settings → Keyboard → Keyboard Shortcuts → Services*.
+3. If ffmpeg is not found (e.g. from Homebrew), the app offers to download a signed static build
+   from [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) and verifies it with SHA-256.
+
+The app is also offered under *Open With* for video and audio files. Hardware encoding uses
+VideoToolbox.
+
+### Linux
+
+1. Download `RightClickConvert-<version>-linux-x86_64`, make it executable (`chmod +x`) and keep it somewhere
+   permanent (e.g. `~/.local/bin`), or run from source (see *Development*).
+2. Accept the right-click menu offer on first start (or run `RightClickConvert --install-shell`).
+   Everything is written to your home folder only:
+   - **Dolphin (KDE):** a “Convert (RightClickConvert)” submenu (`~/.local/share/kio/servicemenus`).
+   - **Nautilus, Nemo, Caja:** under *Scripts → RightClickConvert*.
+   - **Other file managers** (Thunar, PCManFM, …): under *Open With*.
+3. ffmpeg from your distribution is used if installed (`sudo apt install ffmpeg`); otherwise the
+   app offers to download a static build from
+   [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) and verifies it with SHA-256.
+
+If you move the binary, open **Settings** and reinstall the menu.
+
 ## Usage
 
 ### Quick: the right-click menu
 Right-click a file → **Convert (RightClickConvert)** → pick a preset. The conversion starts
 right away. When several files are selected, they are all queued in the same window.
 
-> On Windows 11 the menu is under *Show more options* (Shift+F10).
+> On Windows 11 the menu is under *Show more options* (Shift+F10). On macOS the presets are
+> Quick Actions (a shorter list: MP4, compress, MP3, M4A, lossless audio, Advanced…).
 
 | On video files | On audio files |
 |---|---|
@@ -64,12 +97,14 @@ Before converting, the panel shows the estimated size and any problems. For exam
 - **Compression:** To a target size (two-pass encoding that stays under the limit and lowers the
   resolution itself when needed) or by quality level.
 - **Editing:** Trim, resolution, frame rate, audio bitrate and loudness normalization (EBU R128).
-- **Hardware encoding:** NVIDIA NVENC, Intel QSV and AMD AMF are detected automatically.
+- **Hardware encoding:** NVIDIA NVENC, Intel QSV, AMD AMF and Apple VideoToolbox are detected
+  automatically.
 - **Progress:** Real progress bar, speed and time left; cancel; readable error messages.
 - **Safe output names:** Existing files are never overwritten (`video_converted.mp4`,
   `video_converted (2).mp4`, …).
 - **Language:** Turkish and English UI (*Settings → Language*). The right-click menu follows the
   chosen language.
+- **Platforms:** Windows 10/11, macOS (Apple Silicon and Intel) and Linux.
 
 ## Command line
 
@@ -80,13 +115,16 @@ RightClickConvert.exe --install-shell | --uninstall-shell
 RightClickConvert.exe --set-language tr | en | auto
 ```
 
+On macOS and Linux the same options apply to `RightClickConvert` (or
+`python -m rightclickconvert` from source).
+
 Presets: `mp4`, `mp4-h265`, `webm`, `mkv`, `mov`, `avi`, `remux-mp4`, `gif`, `compress-25`,
 `compress-10`, `compress-720p`, `mp3`, `m4a`, `wav`, `flac`, `ogg`, `opus`, `audio-copy`, `mute`.
 
 ## Development
 
-Requirements: Python 3.10+, and [Inno Setup 6](https://jrsoftware.org/isdl.php) to build the
-installer (`winget install JRSoftware.InnoSetup`).
+Requirements: Python 3.10+, and on Windows [Inno Setup 6](https://jrsoftware.org/isdl.php) to
+build the installer (`winget install JRSoftware.InnoSetup`). Builds are made on the target OS.
 
 ```
 python -m venv .venv
@@ -97,7 +135,29 @@ python -m venv .venv
 .venv\Scripts\python scripts\build.py --installer  # dist\RightClickConvert-Setup-<version>.exe
 ```
 
-When running from source, the right-click menu calls `pythonw.exe` from `.venv`.
+macOS / Linux:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m rightclickconvert          # run from source
+.venv/bin/python -m pytest
+.venv/bin/python scripts/build.py              # macOS: dist/RightClickConvert.app + .zip
+                                               # Linux: dist/RightClickConvert (single file)
+```
+
+When running from source, the right-click menu calls the Python of `.venv` (`pythonw.exe` on
+Windows).
+
+### Releases
+`.github/workflows/release.yml` tests and builds every pull request and push on Windows, macOS
+(Apple Silicon and Intel) and Linux. On a push to `master`:
+
+- if `__version__` in `src/rightclickconvert/__init__.py` has no `v<version>` tag yet, the
+  release `v<version>` is published with all installers;
+- otherwise the rolling **dev** pre-release is replaced with the new builds.
+
+To publish a release, bump `__version__` (and add a changelog entry) and push.
 
 ### Translations
 Source strings are Turkish and are marked with `_("…")`; the English texts live in
@@ -114,15 +174,21 @@ translation and that `{placeholders}` match, so a new string without a translati
 | `ffmpeg.py` | Locating ffmpeg, probing with ffprobe, encoder and hardware detection |
 | `runner.py` | Running ffmpeg, progress, cancellation |
 | `jobs.py` | Qt job queue with background probing and conversion |
-| `shell.py` | Right-click menu (HKCU) and removal of the old 1.x version |
+| `shell/` | Right-click menu: `windows.py` (HKCU, old 1.x removal), `macos.py` (Quick Actions), `linux.py` (Dolphin, Nautilus/Nemo/Caja scripts, Open With) |
 | `single_instance.py` | Gathers multi-selected files into one window |
 | `i18n.py`, `i18n_en.py` | Language support |
 | `ui/` | PySide6 user interface |
-| `installer/` | Inno Setup script |
+| `paths.py` | Per-platform settings/data folders and launch command |
+| `download.py` | Verified ffmpeg download for each platform |
+| `installer/` | Inno Setup script (Windows) |
 
 The old C# (WinForms) version and its v1.1 setup script are kept in `legacy/`.
 
 ## Changelog
+
+### Unreleased
+- macOS and Linux support: Finder Quick Actions, Dolphin service menu, Nautilus/Nemo/Caja
+  scripts and *Open With*, per-platform ffmpeg download, VideoToolbox hardware encoding.
 
 ### v2.0.0 (2026-12-01)
 - Complete rewrite in Python + PySide6.

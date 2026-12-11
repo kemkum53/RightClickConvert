@@ -37,7 +37,7 @@ class SettingsDialog(QDialog):
         self.shell_label.setWordWrap(True)
         self.shell_btn = QPushButton()
         self.shell_btn.clicked.connect(self._toggle_shell)
-        shell_box = QGroupBox(_("Windows sağ tık menüsü"))
+        shell_box = QGroupBox(_("Sağ tık menüsü"))
         shell_col = QVBoxLayout(shell_box)
         row = QHBoxLayout()
         row.addWidget(self.shell_label, 1)
@@ -123,7 +123,8 @@ class SettingsDialog(QDialog):
         self.legacy_btn.setVisible(legacy)
         installed = shell.is_installed()
         self.shell_label.setText(_("Menü kurulu: medya dosyalarına sağ tıklayıp "
-                                   "“Dönüştür” alt menüsünü kullanabilirsiniz.")
+                                   "“Dönüştür” menüsünü kullanabilirsiniz.")
+                                 + "\n" + shell.location_hint()
                                  if installed else _("Menü kurulu değil."))
         self.shell_btn.setText(_("Kaldır") if installed else _("Kur"))
         tools = ffmpeg.locate(self.settings.ffmpeg_dir)
@@ -179,7 +180,7 @@ class SettingsDialog(QDialog):
         super().accept()
 
     def _apply_language(self, language: str) -> None:
-        """Rewrite the Explorer menu labels now; the window itself needs a restart."""
+        """Rewrite the context-menu labels now; the window itself needs a restart."""
         old = i18n.current()
         new = i18n.set_language(language)
         try:
