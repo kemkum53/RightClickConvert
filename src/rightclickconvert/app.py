@@ -6,7 +6,7 @@ import ctypes
 import sys
 import time
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
@@ -23,6 +23,20 @@ def _allow_foreground() -> None:
         pass
 
 
+class _FileOpenFilter(QObject):
+    """macOS delivers "Open With" / Dock drops as FileOpen events, not as argv."""
+
+    def __init__(self, handler) -> None:
+        super().__init__()
+        self._handler = handler
+
+    def eventFilter(self, obj, event) -> bool:
+        if event.type() == QEvent.Type.FileOpen and event.file():
+            self._handler({"files": [event.file()], "preset": None, "advanced": True})
+            return True
+        return False
+
+
 def run_gui(request: dict) -> int:
     try:  # own taskbar icon/group instead of python.exe's
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_NAME)
@@ -31,7 +45,7 @@ def run_gui(request: dict) -> int:
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-    app.setWindowIcon(QIcon(str(paths.resource_path("icon.ico"))))
+    app.setWindowIcon(QIcon(str(paths.app_icon())))
 
     guard = InstanceGuard()
     if request.get("restarted"):
@@ -53,6 +67,8 @@ def run_gui(request: dict) -> int:
     window = MainWindow(settings)
     server = InstanceServer(window)
     server.message.connect(window.handle_request)
+    file_open = _FileOpenFilter(window.handle_request)
+    app.installEventFilter(file_open)
     window.show()
     window.handle_request(request)
 

@@ -103,7 +103,7 @@ class OptionsPanel(QGroupBox):
 
         self.hw = QCheckBox("GPU")
         self.hw.setChecked(True)
-        self.hw.setToolTip(_("Destekleniyorsa ekran kartıyla (NVENC/QSV/AMF) kodlar. Algılanıyor…"))
+        self.hw.setToolTip(_("Destekleniyorsa ekran kartıyla (NVENC/QSV/AMF/VideoToolbox) kodlar. Algılanıyor…"))
 
         self.messages = QLabel()
         self.messages.setWordWrap(True)

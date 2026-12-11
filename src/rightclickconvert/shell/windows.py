@@ -1,4 +1,4 @@
-"""Explorer context-menu integration (per-user, no administrator rights needed).
+"""Windows Explorer context-menu integration (per-user, no administrator rights needed).
 
 Entries live under HKCU\\Software\\Classes\\SystemFileAssociations\\<ext>\\shell, so
 they only show up for media files and are removed cleanly on uninstall.
@@ -21,7 +21,7 @@ ECF_SEPARATORBEFORE = 0x20
 
 if sys.platform == "win32":
     import winreg
-else:  # pragma: no cover - the app is Windows-only, keep imports working for tests
+else:  # pragma: no cover - keep the module importable for tests on other platforms
     winreg = None
 
 
@@ -111,6 +111,10 @@ def is_installed() -> bool:
         return False
     # Treat an entry pointing at a different/moved executable as not installed.
     return value.startswith(command_line().strip())
+
+
+def location_hint() -> str:
+    return _("Windows 11'de menü “Diğer seçenekleri göster” altındadır (Shift+F10).")
 
 
 def _notify_shell() -> None:

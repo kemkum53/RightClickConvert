@@ -42,8 +42,9 @@ class FFmpegSetup:
         box.setIcon(QMessageBox.Icon.Information)
         box.setWindowTitle(_("ffmpeg gerekli"))
         box.setText(_("Dönüştürme için ffmpeg gerekiyor ancak bilgisayarınızda bulunamadı."))
-        box.setInformativeText(_("Resmi Windows derlemesi (gyan.dev, ~120 MB) indirilip "
-                                 "doğrulanarak yalnızca bu uygulama için kurulabilir."))
+        box.setInformativeText(_("Hazır bir ffmpeg derlemesi ({source}) indirilip "
+                                 "doğrulanarak yalnızca bu uygulama için kurulabilir.")
+                               .format(source=download.SOURCE))
         download_btn = box.addButton(_("İndir ve kur"), QMessageBox.ButtonRole.AcceptRole)
         browse_btn = box.addButton(_("Klasör seç…"), QMessageBox.ButtonRole.ActionRole)
         box.addButton(_("Şimdi değil"), QMessageBox.ButtonRole.RejectRole)
@@ -56,13 +57,13 @@ class FFmpegSetup:
 
     def browse(self) -> ffmpeg.Tools | None:
         folder = QFileDialog.getExistingDirectory(
-            self.parent, _("ffmpeg.exe ve ffprobe.exe'nin bulunduğu klasörü seçin"))
+            self.parent, _("ffmpeg ve ffprobe'un bulunduğu klasörü seçin"))
         if not folder:
             return None
         tools = ffmpeg.locate(folder)
         if tools is None or tools.ffmpeg.parent.resolve() != Path(folder).resolve():
             QMessageBox.warning(self.parent, "ffmpeg",
-                                _("Seçilen klasörde ffmpeg.exe ve ffprobe.exe bulunamadı."))
+                                _("Seçilen klasörde ffmpeg ve ffprobe bulunamadı."))
             return None
         self.settings.ffmpeg_dir = folder
         self.settings.save()

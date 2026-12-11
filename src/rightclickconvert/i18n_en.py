@@ -112,7 +112,9 @@ EN: dict[str, str] = {
     "Dosyada görüntü veya ses bulunamadı.": "No video or audio was found in the file.",
     "İndirilen dosyanın doğrulaması başarısız oldu (SHA-256 uyuşmuyor).":
         "Verifying the download failed (SHA-256 mismatch).",
-    "Arşivde ffmpeg.exe / ffprobe.exe bulunamadı.": "ffmpeg.exe / ffprobe.exe not found in the archive.",
+    "Arşivde ffmpeg / ffprobe bulunamadı.": "ffmpeg / ffprobe not found in the archive.",
+    "Bu sistem için uygun ffmpeg derlemesi bulunamadı.":
+        "No suitable ffmpeg build was found for this system.",
     "ffmpeg kuruldu ancak bulunamadı.": "ffmpeg was installed but could not be found.",
 
     # ---- explorer menu / command line
@@ -130,17 +132,17 @@ EN: dict[str, str] = {
     "ffmpeg gerekli": "ffmpeg required",
     "Dönüştürme için ffmpeg gerekiyor ancak bilgisayarınızda bulunamadı.":
         "ffmpeg is needed for converting but was not found on your computer.",
-    "Resmi Windows derlemesi (gyan.dev, ~120 MB) indirilip doğrulanarak yalnızca bu "
-    "uygulama için kurulabilir.":
-        "The official Windows build (gyan.dev, ~120 MB) can be downloaded, verified and "
-        "installed for this app only.",
+    "Hazır bir ffmpeg derlemesi ({source}) indirilip doğrulanarak yalnızca bu uygulama için "
+    "kurulabilir.":
+        "A ready-made ffmpeg build ({source}) can be downloaded, verified and installed for "
+        "this app only.",
     "İndir ve kur": "Download and install",
     "Klasör seç…": "Choose folder…",
     "Şimdi değil": "Not now",
-    "ffmpeg.exe ve ffprobe.exe'nin bulunduğu klasörü seçin":
-        "Choose the folder containing ffmpeg.exe and ffprobe.exe",
-    "Seçilen klasörde ffmpeg.exe ve ffprobe.exe bulunamadı.":
-        "ffmpeg.exe and ffprobe.exe were not found in the chosen folder.",
+    "ffmpeg ve ffprobe'un bulunduğu klasörü seçin":
+        "Choose the folder containing ffmpeg and ffprobe",
+    "Seçilen klasörde ffmpeg ve ffprobe bulunamadı.":
+        "ffmpeg and ffprobe were not found in the chosen folder.",
     "ffmpeg indiriliyor…": "Downloading ffmpeg…",
     "İptal": "Cancel",
     "İptal ediliyor…": "Cancelling…",
@@ -158,10 +160,10 @@ EN: dict[str, str] = {
     "Hedef / çıktı": "Target / output",
     "Durum": "Status",
     "İlerleme": "Progress",
-    "Dönüştürmek istediğiniz dosyaları buraya sürükleyin\nya da Windows Gezgini'nde dosyaya "
-    "sağ tıklayıp\n“Dönüştür (RightClickConvert)” menüsünü kullanın.":
-        "Drag the files you want to convert here\nor right-click a file in File Explorer\n"
-        "and use the “Convert (RightClickConvert)” menu.",
+    "Dönüştürmek istediğiniz dosyaları buraya sürükleyin\nya da dosya yöneticisinde dosyaya "
+    "sağ tıklayıp\n“Dönüştür” menüsünü kullanın.":
+        "Drag the files you want to convert here\nor right-click a file in your file manager\n"
+        "and use the “Convert” menu.",
     "Tümünü iptal et": "Cancel all",
     "Dönüştür": "Convert",
     "Dönüştür ({count})": "Convert ({count})",
@@ -249,8 +251,8 @@ EN: dict[str, str] = {
     "Sınırla:": "Limit:",
     "Çıktı bu boyutun altında kalacak şekilde bit hızı hesaplanır (iki geçişli kodlama).":
         "The bitrate is calculated so the output stays below this size (two-pass encoding).",
-    "Destekleniyorsa ekran kartıyla (NVENC/QSV/AMF) kodlar. Algılanıyor…":
-        "Encodes on the graphics card (NVENC/QSV/AMF) when supported. Detecting…",
+    "Destekleniyorsa ekran kartıyla (NVENC/QSV/AMF/VideoToolbox) kodlar. Algılanıyor…":
+        "Encodes on the graphics card (NVENC/QSV/AMF/VideoToolbox) when supported. Detecting…",
     "Şu an (kaynak)": "Now (source)",
     "Yeni (çıktı)": "New (output)",
     "Hazır ayar:": "Preset:",
@@ -273,7 +275,17 @@ EN: dict[str, str] = {
 
     # ---- settings dialog
     "Dil / Language": "Dil / Language",
-    "Windows sağ tık menüsü": "Windows right-click menu",
+    "Dönüştür: {label}": "Convert: {label}",
+    "Windows 11'de menü “Diğer seçenekleri göster” altındadır (Shift+F10).":
+        "On Windows 11 the menu is under “Show more options” (Shift+F10).",
+    "Finder'da dosyaya sağ tıklayıp “Hızlı Eylemler” altında bulunur. Görünmüyorsa Sistem "
+    "Ayarları → Klavye → Klavye Kısayolları → Servisler'den açın.":
+        "In Finder, right-click a file and look under “Quick Actions”. If they are missing, "
+        "turn them on in System Settings → Keyboard → Keyboard Shortcuts → Services.",
+    "Dolphin'de sağ tık menüsünde; Nautilus/Nemo/Caja'da “Betikler” alt menüsünde; diğer "
+    "dosya yöneticilerinde “Birlikte aç” altında görünür.":
+        "In Dolphin it is in the right-click menu; in Nautilus/Nemo/Caja under “Scripts”; in "
+        "other file managers under “Open With”.",
     "Eski RightClickConvert 1.x kurulu; menüde ayrıca “Convert with RightClickConvert” görünür.":
         "The old RightClickConvert 1.x is installed; “Convert with RightClickConvert” also "
         "shows up in the menu.",
@@ -297,8 +309,8 @@ EN: dict[str, str] = {
     "Kaydet": "Save",
     "Dil değişikliği uygulama yeniden başlatılınca geçerli olur. Şimdi yeniden başlatılsın mı?":
         "The language change takes effect after a restart. Restart now?",
-    "Menü kurulu: medya dosyalarına sağ tıklayıp “Dönüştür” alt menüsünü kullanabilirsiniz.":
-        "Menu installed: right-click media files and use the “Convert” submenu.",
+    "Menü kurulu: medya dosyalarına sağ tıklayıp “Dönüştür” menüsünü kullanabilirsiniz.":
+        "Menu installed: right-click media files and use the “Convert” menu.",
     "Menü kurulu değil.": "Menu not installed.",
     "Kur": "Install",
     "ffmpeg bulunamadı.": "ffmpeg not found.",

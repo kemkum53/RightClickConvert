@@ -10,13 +10,12 @@ several different files and changing e.g. the resolution keeps their formats.
 
 from __future__ import annotations
 
-import os
 import subprocess
 from dataclasses import fields
 from pathlib import Path
 
-from PySide6.QtCore import QProcess, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent, QIcon
+from PySide6.QtCore import QProcess, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import QCloseEvent, QDesktopServices, QDragEnterEvent, QDropEvent, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
     QMainWindow, QMenu, QMessageBox, QPushButton, QSplitter, QStackedWidget, QTableWidget,
@@ -57,11 +56,31 @@ class _CapabilityProbe(QThread):
             self.done.emit(ffmpeg.Capabilities())
 
 
+def open_path(path: Path) -> None:
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
+
 def reveal_in_explorer(path: Path) -> None:
-    if path.exists():
+    """Show the file selected in the system file manager (or at least its folder)."""
+    if not path.exists():
+        if path.parent.exists():
+            open_path(path.parent)
+        return
+    if paths.IS_WINDOWS:
         subprocess.Popen(["explorer", "/select,", str(path)])
-    elif path.parent.exists():
-        os.startfile(path.parent)
+        return
+    if paths.IS_MACOS:
+        subprocess.Popen(["open", "-R", str(path)])
+        return
+    try:  # freedesktop file-manager D-Bus interface (Nautilus, Dolphin, Nemo, Thunar, …)
+        subprocess.run(
+            ["dbus-send", "--session", "--print-reply", "--dest=org.freedesktop.FileManager1",
+             "--type=method_call", "/org/freedesktop/FileManager1",
+             "org.freedesktop.FileManager1.ShowItems",
+             "array:string:" + QUrl.fromLocalFile(str(path)).toString(), "string:"],
+            check=True, capture_output=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        open_path(path.parent)
 
 
 class MainWindow(QMainWindow):
@@ -76,7 +95,7 @@ class MainWindow(QMainWindow):
         self._shown: ConversionOptions | None = None  # what the panel showed last
 
         self.setWindowTitle(APP_NAME)
-        self.setWindowIcon(QIcon(str(paths.resource_path("icon.ico"))))
+        self.setWindowIcon(QIcon(str(paths.app_icon())))
         self.setAcceptDrops(True)
         self.resize(860, 620)
 
@@ -121,8 +140,8 @@ class MainWindow(QMainWindow):
         self.table.setAlternatingRowColors(True)
 
         empty = QLabel(_("Dönüştürmek istediğiniz dosyaları buraya sürükleyin\n"
-                         "ya da Windows Gezgini'nde dosyaya sağ tıklayıp\n"
-                         "“Dönüştür (RightClickConvert)” menüsünü kullanın."))
+                         "ya da dosya yöneticisinde dosyaya sağ tıklayıp\n"
+                         "“Dönüştür” menüsünü kullanın."))
         empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty.setStyleSheet("color: palette(placeholder-text); font-size: 11pt;"
                             "border: 2px dashed palette(mid); border-radius: 8px;")
@@ -507,7 +526,7 @@ class MainWindow(QMainWindow):
         job = jobs[0]
         if len(jobs) == 1 and job.status == Status.DONE and job.output:
             menu.addAction(_("Klasörde göster"), lambda: reveal_in_explorer(job.output))
-            menu.addAction(_("Dosyayı aç"), lambda: os.startfile(job.output))
+            menu.addAction(_("Dosyayı aç"), lambda: open_path(job.output))
         if len(jobs) == 1 and job.status == Status.FAILED:
             menu.addAction(_("Hata ayrıntısı"), lambda: self._show_error(job))
         retry = [j for j in jobs if j.status in (Status.FAILED, Status.CANCELLED)]

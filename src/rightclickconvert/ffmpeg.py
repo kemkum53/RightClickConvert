@@ -32,7 +32,8 @@ def managed_dir() -> Path:
 
 
 def _pair_in(folder: Path) -> Tools | None:
-    ffmpeg, ffprobe = folder / "ffmpeg.exe", folder / "ffprobe.exe"
+    ffmpeg = folder / ("ffmpeg" + paths.EXE_SUFFIX)
+    ffprobe = folder / ("ffprobe" + paths.EXE_SUFFIX)
     if ffmpeg.is_file() and ffprobe.is_file():
         return Tools(ffmpeg, ffprobe)
     return None
@@ -144,9 +145,12 @@ def probe(tools: Tools, file: Path) -> MediaInfo:
 # ---------------------------------------------------------------- capabilities
 
 HW_ENCODERS = {
-    "h264": ("h264_nvenc", "h264_qsv", "h264_amf"),
-    "h265": ("hevc_nvenc", "hevc_qsv", "hevc_amf"),
+    "h264": ("h264_videotoolbox", "h264_nvenc", "h264_qsv", "h264_amf"),
+    "h265": ("hevc_videotoolbox", "hevc_nvenc", "hevc_qsv", "hevc_amf"),
 }
+# Extra options the real encode uses that some hardware rejects (VideoToolbox's
+# constant-quality mode exists only on Apple Silicon), so the probe tries them too.
+_PROBE_ARGS = {"videotoolbox": ["-q:v", "55"]}
 
 
 @dataclass
@@ -173,7 +177,9 @@ def _hw_encoder_works(tools: Tools, encoder: str) -> bool:
     try:
         result = run([str(tools.ffmpeg), "-hide_banner", "-v", "error",
                       "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.2",
-                      "-pix_fmt", "yuv420p", "-c:v", encoder, "-f", "null", "-"], timeout=15)
+                      "-pix_fmt", "yuv420p", "-c:v", encoder,
+                      *_PROBE_ARGS.get(encoder.rsplit("_", 1)[1], []),
+                      "-f", "null", "-"], timeout=15)
         return result.returncode == 0
     except subprocess.TimeoutExpired:
         return False

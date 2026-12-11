@@ -19,8 +19,16 @@ def system_language() -> str:
         lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
         return "tr" if lang_id & 0x3FF == 0x1F else "en"  # LANG_TURKISH
     except (AttributeError, OSError):
-        code = (locale.getlocale()[0] or "").lower()
-        return "tr" if code.startswith(("tr", "turkish")) else "en"
+        pass
+    try:  # macOS/Linux: the preferred UI languages (macOS GUI apps get no LANG)
+        from PySide6.QtCore import QLocale
+        languages = QLocale.system().uiLanguages()
+        if languages:
+            return "tr" if languages[0].lower().startswith("tr") else "en"
+    except ImportError:
+        pass
+    code = (locale.getlocale()[0] or "").lower()
+    return "tr" if code.startswith(("tr", "turkish")) else "en"
 
 
 def set_language(lang: str | None) -> str:

@@ -4,17 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rightclickconvert"
-version = "2.0.0"
-description = "Windows sağ tık menüsünden video/ses dönüştürme, sıkıştırma ve düzenleme (ffmpeg)"
+dynamic = ["version"]
+description = "Right-click video/audio conversion, compression and trimming for Windows, macOS and Linux (ffmpeg)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["PySide6>=6.6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pyinstaller>=6"]
+dev = ["pytest>=8", "pyinstaller>=6", "pillow; sys_platform == 'darwin'"]
 
 [project.gui-scripts]
 rightclickconvert = "rightclickconvert.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "rightclickconvert.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
