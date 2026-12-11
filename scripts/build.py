@@ -77,14 +77,44 @@ def finish_macos_app() -> None:
     arch = "arm64" if platform.machine() == "arm64" else "x86_64"
     image = ROOT / "dist" / f"RightClickConvert-{version()}-macos-{arch}.dmg"
     image.unlink(missing_ok=True)
-    # Classic drag-to-install window: the app next to a link to /Applications.
-    staging = ROOT / "build" / "dmg"
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir(parents=True)
-    subprocess.check_call(["ditto", str(app), str(staging / app.name)])
-    (staging / "Applications").symlink_to("/Applications")
-    subprocess.check_call(["hdiutil", "create", "-volname", "RightClickConvert", "-srcfolder",
-                           str(staging), "-ov", "-format", "UDZO", str(image)])
+    build_dmg(app, image)
+
+
+def build_dmg(app: Path, image: Path) -> None:
+    """Drag-to-install window: background picture, the app, an arrow and /Applications.
+
+    dmgbuild writes the Finder layout (.DS_Store) itself, so no Finder/AppleScript is needed.
+    """
+    import dmgbuild
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dmg_background as bg
+
+    work = ROOT / "build" / "dmg"
+    shutil.rmtree(work, ignore_errors=True)
+    one, two = bg.write(work)
+    background = work / "background.tiff"  # 1x + 2x in one file for Retina screens
+    subprocess.check_call(["tiffutil", "-cathidpicheck", str(one), str(two), "-out", str(background)])
+    icons = sorted((app / "Contents" / "Resources").glob("*.icns"))
+    dmgbuild.build_dmg(str(image), "RightClickConvert", settings={
+        "format": "UDZO",
+        "files": [str(app)],
+        "symlinks": {"Applications": "/Applications"},
+        "icon": str(icons[0]) if icons else None,
+        "background": str(background),
+        "window_rect": ((200, 140), (bg.WIDTH, bg.HEIGHT)),
+        "icon_size": bg.ICON_SIZE,
+        "text_size": 13,
+        "icon_locations": {app.name: bg.APP_POS, "Applications": bg.APPS_POS},
+        "default_view": "icon-view",
+        "show_status_bar": False,
+        "show_tab_view": False,
+        "show_toolbar": False,
+        "show_pathbar": False,
+        "show_sidebar": False,
+        "show_icon_preview": False,
+        "arrange_by": None,
+    })
 
 
 def find_iscc() -> str:

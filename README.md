@@ -38,6 +38,9 @@ are removed too.
 3. ffmpeg from Homebrew or MacPorts is used if installed. Otherwise the app offers to download a signed static build
    from [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) and verifies it with SHA-256.
 
+To update, quit the app, open the new `.dmg` and drag it onto *Applications* again (choose
+*Replace*). Settings, the downloaded ffmpeg and the right-click menu are kept.
+
 The app is also offered under *Open With* for video and audio files. Hardware encoding uses
 VideoToolbox.
 
@@ -162,7 +165,8 @@ To publish a release, bump `__version__` (and add a changelog entry) and push.
 
 ### Icons
 `scripts/make_icons.py` draws the icon and writes `icon.ico`, `icon.png` and `icon-1024.png` into
-`src/rightclickconvert/resources`. Edit the script and re-run it to change the icon.
+`src/rightclickconvert/resources`. Edit the script and re-run it to change the icon. The macOS `.dmg` window background is drawn by
+`scripts/dmg_background.py` during the build (`dmgbuild` lays out the window).
 
 ### Translations
 Source strings are Turkish and are marked with `_("…")`; the English texts live in
